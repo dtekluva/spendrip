@@ -216,13 +216,9 @@ LOGGING = {
 }
 
 # ---- Email ----
-# With a Mailgun key, mail goes out through Mailgun's HTTP API; without one it's printed to the console.
-MAILGUN = {
-    "API_KEY": env("MAILGUN_API_KEY", ""),
-    "DOMAIN": env("MAILGUN_DOMAIN", "mg.spendrip.com"),
-    "API_BASE": env("MAILGUN_API_BASE", "https://api.mailgun.net").rstrip("/"),
-}
-EMAIL_BACKEND = ("notifications.mailgun.MailgunBackend" if MAILGUN["API_KEY"]
+# With a Resend key, mail goes out through Resend's HTTP API; without one it's printed to the console.
+RESEND_API_KEY = env("RESEND_API_KEY", "")
+EMAIL_BACKEND = ("notifications.resend.ResendBackend" if RESEND_API_KEY
                  else "django.core.mail.backends.console.EmailBackend")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "SpenDrip <hello@mg.spendrip.com>")
 # Images used in emails (Kobo etc.) are served by the landing site, landing/email/.

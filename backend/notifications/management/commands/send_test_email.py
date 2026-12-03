@@ -22,5 +22,5 @@ class Command(BaseCommand):
             send_raw(to, f"[Test] {subject}", text, html, fail_silently=False)
         else:
             send(to, "SpenDrip test email", "Email is working 🎉",
-                 ["This is a test from SpenDrip. If you can read it, sending through Mailgun works."], fail_silently=False)
+                 ["This is a test from SpenDrip. If you can read it, sending through Resend works."], fail_silently=False)
         self.stdout.write(self.style.SUCCESS(f"Sent to {to}"))

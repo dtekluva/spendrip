@@ -348,21 +348,22 @@ def test_admin_invite_action_emails_and_stamps(db):
     assert a.invited_at is not None
 
 
-def test_mailgun_backend_posts_to_the_api(settings, monkeypatch):
+def test_resend_backend_posts_to_the_api(settings, monkeypatch):
     from django.core.mail import EmailMultiAlternatives
-    from notifications.mailgun import MailgunBackend
-    settings.MAILGUN = {"API_KEY": "k", "DOMAIN": "mg.example.com", "API_BASE": "https://api.mailgun.net"}
+    from notifications.resend import ResendBackend
+    settings.RESEND_API_KEY = "k"
     calls = []
 
     class R:
         def raise_for_status(self): pass
-    monkeypatch.setattr("notifications.mailgun.requests.post", lambda url, **kw: calls.append((url, kw)) or R())
-    m = EmailMultiAlternatives("Hi", "text", "SpenDrip <hello@mg.example.com>", ["a@b.com"])
+    monkeypatch.setattr("notifications.resend.requests.post", lambda url, **kw: calls.append((url, kw)) or R())
+    m = EmailMultiAlternatives("Hi", "text", "SpenDrip <hello@mg.example.com>", ["a@b.com"], reply_to=["help@example.com"])
     m.attach_alternative("<b>html</b>", "text/html")
-    assert MailgunBackend().send_messages([m]) == 1
+    assert ResendBackend().send_messages([m]) == 1
     url, kw = calls[0]
-    assert url == "https://api.mailgun.net/v3/mg.example.com/messages" and kw["auth"] == ("api", "k")
-    assert kw["data"]["html"] == "<b>html</b>" and kw["data"]["to"] == ["a@b.com"]
+    assert url == "https://api.resend.com/emails" and kw["headers"]["Authorization"] == "Bearer k"
+    assert kw["json"]["html"] == "<b>html</b>" and kw["json"]["to"] == ["a@b.com"]
+    assert kw["json"]["reply_to"] == ["help@example.com"] and kw["json"]["from"] == "SpenDrip <hello@mg.example.com>"
 
 
 # ------------------------------------------------------------------ start and end dates
